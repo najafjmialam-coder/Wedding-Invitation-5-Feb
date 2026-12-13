@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMjQ3NzA1NzQ5Nzc3ODUyMjc3MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2IzOGZlNDhkOWI0OTQwMGJfaW5kZXguaHRtbC0xNzYifSwiZXhwIjoxNzk3MTQyMzM3LCJpYXQiOjE3OTcxMzg3MzcsImFsZyI6IlJTMjU2In0.LFTmneavVX1rRYIS1u1sKfKjmHi--Q7O0HZi-4bgFOsbrtjNEeDz3mQwBBzjxiebCir91Ts5HGqLHfp_Rw5VmJqFtB5ERjxpfEgGhwk1Mu-uQEfpS2RJpLSeWkr6ITvpK1LVoW8LNk3mkHHEZ9J6fi5hdXaYMMaO1SIlWFN9GISf2cjh6oJYoWxyVbfR24r9U6tDmxllQ0O6IDpoGk50cmM23W3Rf0pH1TrWzZ-7mcBGKUQqsvLDZy_wsPuykPSFa4Y9UwQwnGEbND8X5Wd30zjJOocLf0ceaBarSdhKAt3XzqTFjCjcCVbU78WH_jmD5dzy6MmWROe3XGy6V1Q2WQ","c_b38fe48d9b49400b_index.html-176")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheeba Fatma Weds Ali Hasan Abidi | Nikaah Invitation</title>
+  <meta name="description" content="A cordial invitation from Janab Mohammed Alam to the Nikaah of Sheeba Fatma &amp; Ali Hasan Abidi on Friday, 5th February 2027.">
+
+  <!-- Google Fonts: Elegant Serif & Arabic Calligraphy -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&amp;family=Cinzel+Decorative:wght@400;700;900&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              deep: '#2A0D14',
+              dark: '#3B151E',
+              base: '#4E1F2A',
+              light: '#642937',
+            },
+            gold: {
+              foil: '#D9B370',
+              bright: '#F3DFA8',
+              muted: '#B58E4C',
+              dark: '#8C6A30',
+            }
+          },
+          fontFamily: {
+            decorative: ['"Cinzel Decorative"', 'serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+            playfair: ['"Playfair Display"', 'serif'],
+            arabic: ['"Amiri"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CORE THEME, TEXTURES & GOLD FOIL SHIMMER
+       ========================================================================== */
+    :root {
+      --maroon-deep: #2A0D14;
+      --maroon-dark: #3B151E;
+      --maroon-base: #4E1F2A;
+      --gold-foil: #D9B370;
+      --gold-bright: #F3DFA8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--maroon-dark);
+      color: var(--gold-bright);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle Royal Diamond Lattice Pattern matching the physical card */
+    .diamond-lattice {
+      background-color: #4E1F2A;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(243, 223, 168, 0.08) 0%, transparent 65%),
+        linear-gradient(45deg, rgba(217, 179, 112, 0.06) 1px, transparent 1px),
+        linear-gradient(-45deg, rgba(217, 179, 112, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 0 0, rgba(217, 179, 112, 0.14) 1.5px, transparent 2px),
+        radial-gradient(circle at 32px 32px, rgba(217, 179, 112, 0.14) 1.5px, transparent 2px);
+      background-size: 100% 100%, 64px 64px, 64px 64px, 64px 64px, 64px 64px;
+      background-position: center, 0 0, 0 0, 0 0, 0 0;
+    }
+
+    /* Gold Foil Metallic Text Gradient */
+    .gold-foil-text {
+      background: linear-gradient(
+        135deg,
+        #C59B52 0%,
+        #F3DFA8 28%,
+        #D9B370 50%,
+        #FFF0C2 74%,
+        #B88B44 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShimmer 6s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* ==========================================================================
+       3D INTERACTIVE ENVELOPE OVERLAY (PAGE 1 REPLICA)
+       ========================================================================== */
+    #envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #4E1F2A 0%, #260B11 100%);
+      transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.1s ease;
+      overflow: hidden;
+    }
+
+    #envelope-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      perspective: 1800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Top V-Flap SVG & 3D Transform */
+    .envelope-flap-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 1.25s cubic-bezier(0.645, 0.045, 0.355, 1);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #envelope-overlay.opening .envelope-flap-wrapper {
+      transform: rotateX(180deg);
+    }
+
+    /* Inner Card rising subtly on open */
+    .envelope-inner-preview {
+      position: absolute;
+      width: min(88vw, 520px);
+      height: min(68vh, 460px);
+      background: #4E1F2A;
+      border: 1px solid rgba(217, 179, 112, 0.55);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      transform: translateY(24px) scale(0.96);
+      opacity: 0.4;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 1s ease 0.25s;
+      z-index: 10;
+    }
+
+    #envelope-overlay.opening .envelope-inner-preview {
+      transform: translateY(-45px) scale(1.03);
+      opacity: 1;
+    }
+
+    /* Wax Seal / Gold Medallion Button */
+    .wax-seal-btn {
+      position: relative;
+      z-index: 30;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease, opacity 0.6s ease;
+    }
+
+    .wax-seal-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .wax-seal-btn:active {
+      transform: scale(0.97);
+    }
+
+    #envelope-overlay.opening .wax-seal-btn {
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+    }
+
+    .seal-disc {
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #F3DFA8 0%, #D9B370 42%, #9D7738 85%, #6E4F1E 100%);
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.65),
+        inset 0 2px 6px rgba(255, 250, 230, 0.8),
+        inset 0 -4px 10px rgba(66, 42, 10, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .seal-disc::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(59, 21, 30, 0.65);
+    }
+
+    .seal-pulse {
+      position: absolute;
+      inset: -10px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(243, 223, 168, 0.65);
+      animation: sealPulse 2.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    @keyframes sealPulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       MAIN INVITATION REVEAL ANIMATIONS
+       ========================================================================== */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Ornate Gold Double-Border Card Frame */
+    .royal-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(78, 31, 42, 0.92) 0%, rgba(54, 19, 28, 0.96) 100%);
+      border: 1px solid rgba(217, 179, 112, 0.42);
+      box-shadow:
+        0 24px 60px rgba(18, 4, 8, 0.65),
+        inset 0 0 40px rgba(217, 179, 112, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .royal-card::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(217, 179, 112, 0.22);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* Floating Gold Dust Canvas */
+    #gold-dust-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #2A0D14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8C6A30;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D9B370;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.left-4{left:1rem}.right-4{right:1rem}.top-4{top:1rem}.bottom-0{bottom:0px}.bottom-4{bottom:1rem}.bottom-6{bottom:1.5rem}.left-0{left:0px}.left-1\/2{left:50%}.top-\[24\%\]{top:24%}.z-40{z-index:40}.z-0{z-index:0}.z-10{z-index:10}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-1\.5{margin-top:0.375rem;margin-bottom:0.375rem}.my-3{margin-top:0.75rem;margin-bottom:0.75rem}.my-6{margin-top:1.5rem;margin-bottom:1.5rem}.mb-1\.5{margin-bottom:0.375rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-48{margin-top:12rem}.mt-5{margin-top:1.25rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-4{height:1rem}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-28{height:7rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-auto{height:auto}.h-full{height:100%}.h-px{height:1px}.w-4{width:1rem}.w-0\.5{width:0.125rem}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-28{width:7rem}.w-3\.5{width:0.875rem}.w-44{width:11rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-45{--tw-rotate:45deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-0\.5{gap:0.125rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.rounded-full{border-radius:9999px}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-bl-xl{border-bottom-left-radius:0.75rem}.rounded-br-xl{border-bottom-right-radius:0.75rem}.rounded-tl-xl{border-top-left-radius:0.75rem}.rounded-tr-xl{border-top-right-radius:0.75rem}.border{border-width:1px}.border-b-2{border-bottom-width:2px}.border-l-2{border-left-width:2px}.border-r-2{border-right-width:2px}.border-t-2{border-top-width:2px}.border-gold-foil\/40{border-color:rgb(217 179 112 / 0.4)}.border-gold-foil{--tw-border-opacity:1;border-color:rgb(217 179 112 / var(--tw-border-opacity, 1))}.border-gold-foil\/45{border-color:rgb(217 179 112 / 0.45)}.border-gold-foil\/50{border-color:rgb(217 179 112 / 0.5)}.border-gold-foil\/60{border-color:rgb(217 179 112 / 0.6)}.bg-maroon-deep\/85{background-color:rgb(42 13 20 / 0.85)}.bg-gold-foil{--tw-bg-opacity:1;background-color:rgb(217 179 112 / var(--tw-bg-opacity, 1))}.bg-gold-foil\/15{background-color:rgb(217 179 112 / 0.15)}.bg-gold-foil\/40{background-color:rgb(217 179 112 / 0.4)}.bg-maroon-deep\/70{background-color:rgb(42 13 20 / 0.7)}.bg-maroon-deep\/75{background-color:rgb(42 13 20 / 0.75)}.bg-maroon-deep\/80{background-color:rgb(42 13 20 / 0.8)}.bg-maroon-deep\/95{background-color:rgb(42 13 20 / 0.95)}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-gold-muted{--tw-gradient-from:#B58E4C var(--tw-gradient-from-position);--tw-gradient-to:rgb(181 142 76 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-transparent{--tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-gold-foil{--tw-gradient-to:rgb(217 179 112 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #D9B370 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-gold-bright{--tw-gradient-to:#F3DFA8 var(--tw-gradient-to-position)}.to-gold-foil{--tw-gradient-to:#D9B370 var(--tw-gradient-to-position)}.p-6{padding:1.5rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:0.25rem}.pb-12{padding-bottom:3rem}.pb-16{padding-bottom:4rem}.pb-3{padding-bottom:0.75rem}.pt-1{padding-top:0.25rem}.pt-20{padding-top:5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.font-serif{font-family:"Cormorant Garamond", serif}.font-arabic{font-family:"Amiri", serif}.font-decorative{font-family:"Cinzel Decorative", serif}.font-playfair{font-family:"Playfair Display", serif}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wider{letter-spacing:0.05em}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-\[0\.35em\]{letter-spacing:0.35em}.tracking-\[0\.3em\]{letter-spacing:0.3em}.tracking-\[0\.45em\]{letter-spacing:0.45em}.tracking-wide{letter-spacing:0.025em}.tracking-widest{letter-spacing:0.1em}.text-gold-bright{--tw-text-opacity:1;color:rgb(243 223 168 / var(--tw-text-opacity, 1))}.text-gold-foil{--tw-text-opacity:1;color:rgb(217 179 112 / var(--tw-text-opacity, 1))}.text-gold-bright\/80{color:rgb(243 223 168 / 0.8)}.text-gold-bright\/85{color:rgb(243 223 168 / 0.85)}.text-gold-bright\/90{color:rgb(243 223 168 / 0.9)}.text-gold-bright\/95{color:rgb(243 223 168 / 0.95)}.text-gold-foil\/75{color:rgb(217 179 112 / 0.75)}.text-gold-foil\/85{color:rgb(217 179 112 / 0.85)}.text-maroon-deep{--tw-text-opacity:1;color:rgb(42 13 20 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-35{opacity:0.35}.opacity-45{opacity:0.45}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_18px_35px_rgba\(0\2c 0\2c 0\2c 0\.65\)\]{--tw-drop-shadow:drop-shadow(0 18px 35px rgba(0,0,0,0.65));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_4px_16px_rgba\(217\2c 179\2c 112\2c 0\.3\)\]{--tw-drop-shadow:drop-shadow(0 4px 16px rgba(217,179,112,0.3));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-gold-foil *::selection{--tw-bg-opacity:1;background-color:rgb(217 179 112 / var(--tw-bg-opacity, 1))}.selection\:text-maroon-deep *::selection{--tw-text-opacity:1;color:rgb(42 13 20 / var(--tw-text-opacity, 1))}.selection\:bg-gold-foil::selection{--tw-bg-opacity:1;background-color:rgb(217 179 112 / var(--tw-bg-opacity, 1))}.selection\:text-maroon-deep::selection{--tw-text-opacity:1;color:rgb(42 13 20 / var(--tw-text-opacity, 1))}.hover\:-translate-y-1:hover{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-gold-bright:hover{--tw-border-opacity:1;border-color:rgb(243 223 168 / var(--tw-border-opacity, 1))}.hover\:bg-maroon-dark:hover{--tw-bg-opacity:1;background-color:rgb(59 21 30 / var(--tw-bg-opacity, 1))}.hover\:text-gold-bright:hover{--tw-text-opacity:1;color:rgb(243 223 168 / var(--tw-text-opacity, 1))}.hover\:brightness-110:hover{--tw-brightness:brightness(1.1);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:bg-gold-foil{--tw-bg-opacity:1;background-color:rgb(217 179 112 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:text-maroon-deep{--tw-text-opacity:1;color:rgb(42 13 20 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:top-\[28\%\]{top:28%}.sm\:my-4{margin-top:1rem;margin-bottom:1rem}.sm\:mt-56{margin-top:14rem}.sm\:inline{display:inline}.sm\:h-32{height:8rem}.sm\:w-20{width:5rem}.sm\:w-32{width:8rem}.sm\:w-72{width:18rem}.sm\:w-auto{width:auto}.sm\:flex-row{flex-direction:row}.sm\:gap-5{gap:1.25rem}.sm\:p-8{padding:2rem}.sm\:px-10{padding-left:2.5rem;padding-right:2.5rem}.sm\:px-12{padding-left:3rem;padding-right:3rem}.sm\:px-14{padding-left:3.5rem;padding-right:3.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.sm\:py-12{padding-top:3rem;padding-bottom:3rem}.sm\:py-14{padding-top:3.5rem;padding-bottom:3.5rem}.sm\:py-16{padding-top:4rem;padding-bottom:4rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:w-80{width:20rem}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:text-6xl{font-size:3.75rem;line-height:1}}</style><style>
+      @keyframes equalizer {
+        0% { height: 4px; }
+        100% { height: 14px; }
+      }
+    </style></head>
+<body class="diamond-lattice selection:bg-gold-foil selection:text-maroon-deep">
+
+  <!-- Ambient Floating Gold Dust Particle Canvas -->
+  <canvas id="gold-dust-canvas" width="345" height="368"></canvas>
+
+  <!-- ========================================================================
+       FLOATING UTILITY CONTROLS (DOWNLOAD HTML & AUDIO TOGGLE)
+       ======================================================================== -->
+  <div class="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+    <!-- One-Click Download Standalone index.html for Netlify Hosting -->
+    <button id="download-html-btn" onclick="downloadStandaloneHTML()" title="Download this invitation as index.html to upload to Netlify" class="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-full bg-maroon-deep/85 hover:bg-maroon-dark text-gold-bright border border-gold-foil/40 shadow-lg backdrop-blur-md text-xs sm:text-sm font-serif tracking-wider transition-all duration-300 hover:border-gold-bright">
+      <svg class="w-4 h-4 text-gold-foil shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path>
+      </svg>
+      <span>Download <span class="hidden sm:inline">index.html</span></span>
+    </button>
+
+    <!-- Music Mute / Unmute Toggle -->
+    <button id="music-toggle-btn" onclick="toggleMusic()" aria-label="Toggle background music" class="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-full bg-maroon-deep/85 hover:bg-maroon-dark text-gold-bright border border-gold-foil/40 shadow-lg backdrop-blur-md text-xs sm:text-sm font-serif tracking-wider transition-all duration-300 hover:border-gold-bright">
+      <span id="music-bars" class="flex items-end gap-0.5 h-3.5 w-3.5 justify-center">
+        <span class="w-0.5 bg-gold-foil h-1.5 transition-all duration-300 bar-1" style="animation: 0.8s ease-in-out 0s infinite alternate none running equalizer;"></span>
+        <span class="w-0.5 bg-gold-foil h-3 transition-all duration-300 bar-2" style="animation: 0.8s ease-in-out 0.2s infinite alternate none running equalizer;"></span>
+        <span class="w-0.5 bg-gold-foil h-2 transition-all duration-300 bar-3" style="animation: 0.8s ease-in-out 0.4s infinite alternate none running equalizer;"></span>
+      </span>
+      <span id="music-status-text">Mute</span>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       STEP 1: INTERACTIVE ENVELOPE OPENING SCREEN (MATCHES PAGE 1 OF CARD)
+       ======================================================================== -->
+  <div id="envelope-overlay" role="dialog" aria-modal="true" aria-label="Wedding Invitation Envelope" class="">
+    <div class="envelope-stage">
+
+      <!-- Subtle Envelope Pocket Bottom Creases -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-45" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="pocketGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#D9B370" stop-opacity="0.15"></stop>
+            <stop offset="50%" stop-color="#F3DFA8" stop-opacity="0.55"></stop>
+            <stop offset="100%" stop-color="#D9B370" stop-opacity="0.15"></stop>
+          </linearGradient>
+        </defs>
+        <!-- Left & Right Diagonal Pocket Lines -->
+        <line x1="0" y1="900" x2="540" y2="490" stroke="url(#pocketGold)" stroke-width="1.2"></line>
+        <line x1="1440" y1="900" x2="900" y2="490" stroke="url(#pocketGold)" stroke-width="1.2"></line>
+      </svg>
+
+      <!-- Glimpse of Inner Card Rising When Seal is Clicked -->
+      <div class="envelope-inner-preview">
+        <p class="font-decorative text-xs tracking-[0.35em] text-gold-foil uppercase mb-3">Invitation</p>
+        <p class="italic text-gold-bright/80 text-base mb-2">A Promise. A Beginning.</p>
+        <h2 class="font-decorative text-2xl sm:text-3xl gold-foil-text font-bold tracking-wider">SHEEBA FATMA</h2>
+        <span class="text-xs tracking-[0.3em] text-gold-foil my-1.5">WEDS</span>
+        <h2 class="font-decorative text-2xl sm:text-3xl gold-foil-text font-bold tracking-wider">ALI HASAN ABIDI</h2>
+        <div class="mt-4 text-sm tracking-[0.25em] text-gold-bright/90">05.02.2027</div>
+      </div>
+
+      <!-- Top Envelope Flap with Exact Card Wording & Gold V-Line -->
+      <div class="envelope-flap-wrapper">
+        <svg class="w-full h-full drop-shadow-[0_18px_35px_rgba(0,0,0,0.65)]" viewBox="0 0 1440 560" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="flapFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#4A1C27"></stop>
+              <stop offset="100%" stop-color="#3A141D"></stop>
+            </linearGradient>
+            <linearGradient id="flapBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#B58E4C"></stop>
+              <stop offset="50%" stop-color="#F3DFA8"></stop>
+              <stop offset="100%" stop-color="#B58E4C"></stop>
+            </linearGradient>
+          </defs>
+          <!-- Curved V-Flap matching Page 1 of the PDF -->
+          <path d="M 0,0 L 1440,0 L 1440,35 Q 1440,65 1410,90 L 765,515 Q 720,545 675,515 L 30,90 Q 0,65 0,35 Z" fill="url(#flapFill)" stroke="url(#flapBorder)" stroke-width="2.2"></path>
+        </svg>
+
+        <!-- Host Text Centered on the Envelope Flap -->
+        <div class="absolute inset-x-0 top-[24%] sm:top-[28%] flex flex-col items-center text-center px-6">
+          <p class="font-serif text-gold-bright/90 text-lg sm:text-2xl tracking-wide mb-1.5">
+            A cordial invitation from:
+          </p>
+          <h1 class="font-serif font-semibold text-gold-foil text-2xl sm:text-4xl tracking-wider drop-shadow">
+            Janab Mohammed Alam
+          </h1>
+        </div>
+      </div>
+
+      <!-- Interactive Gold Wax Seal Trigger Button -->
+      <div class="relative z-30 flex flex-col items-center mt-48 sm:mt-56">
+        <button id="open-envelope-btn" onclick="openInvitation()" class="wax-seal-btn group focus:outline-none" aria-label="Open Invitation">
+          <div class="seal-disc">
+            <div class="seal-pulse"></div>
+            <!-- Intertwined S & A Monogram inside Seal -->
+            <svg class="w-16 h-16 text-maroon-deep" viewBox="0 0 100 100" fill="none">
+              <text x="24" y="62" font-family="'Cinzel Decorative', serif" font-weight="700" font-size="42" fill="#3B151E">S</text>
+              <text x="48" y="68" font-family="'Cinzel Decorative', serif" font-weight="700" font-size="42" fill="#3B151E">A</text>
+              <text x="43" y="65" font-family="'Cormorant Garamond', serif" font-style="italic" font-weight="700" font-size="20" fill="#4E1F2A">&amp;</text>
+            </svg>
+          </div>
+
+          <span class="mt-5 px-6 py-2 rounded-full border border-gold-foil/60 bg-maroon-deep/80 text-gold-bright font-decorative text-xs sm:text-sm tracking-[0.28em] uppercase shadow-lg group-hover:bg-gold-foil group-hover:text-maroon-deep transition-colors duration-300">
+            Open Invitation
+          </span>
+          <span class="mt-2 text-xs text-gold-foil/75 font-serif italic tracking-wider">
+            Tap seal to open &amp; play melody
+          </span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       STEP 2: MAIN ANIMATED INVITATION EXPERIENCE (MATCHES PAGE 2 OF CARD)
+       ======================================================================== -->
+  <main id="main-invitation" class="relative z-10 max-w-4xl mx-auto px-4 sm:px-8 pt-20 pb-16">
+
+    <!-- Decorative Botanical Floral Line-Art SVG (Left Side, inspired by Card Cover) -->
+    <svg class="fixed left-0 bottom-0 w-44 sm:w-72 md:w-80 h-auto pointer-events-none opacity-35 z-0" viewBox="0 0 320 480" fill="none">
+      <g stroke="#D9B370" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Graceful Flowing Stem -->
+        <path d="M 35,470 C 45,380 95,310 85,210 C 78,140 120,85 155,35"></path>
+        <path d="M 85,295 C 130,275 175,285 215,265"></path>
+        <path d="M 78,200 C 45,175 25,145 20,110"></path>
+        <!-- Stylized Chrysanthemum / Blossom 1 -->
+        <g transform="translate(88, 225)">
+          <circle cx="0" cy="0" r="6" fill="#D9B370" fill-opacity="0.4"></circle>
+          <path d="M0,-6 C-6,-22 6,-22 0,-6 M0,6 C-6,22 6,22 0,6 M-6,0 C-22,-6 -22,6 -6,0 M6,0 C22,-6 22,6 6,0"></path>
+          <path d="M-4,-4 C-18,-16 -10,-22 -4,-4 M4,-4 C18,-16 10,-22 4,-4 M-4,4 C-18,16 -10,22 -4,4 M4,4 C18,16 10,22 4,4"></path>
+        </g>
+        <!-- Stylized Blossom 2 -->
+        <g transform="translate(145, 130) scale(0.8)">
+          <circle cx="0" cy="0" r="5" fill="#F3DFA8" fill-opacity="0.4"></circle>
+          <path d="M0,-5 C-5,-20 5,-20 0,-5 M0,5 C-5,20 5,20 0,5 M-5,0 C-20,-5 -20,5 -5,0 M5,0 C20,-5 20,5 5,0"></path>
+          <path d="M-4,-4 C-16,-14 -8,-20 -4,-4 M4,-4 C16,-14 8,-20 4,-4 M-4,4 C-16,14 -8,20 -4,4 M4,4 C16,14 8,20 4,4"></path>
+        </g>
+        <!-- Large Lower Botanical Flower -->
+        <g transform="translate(155, 345) scale(1.25)">
+          <circle cx="0" cy="0" r="7" fill="#D9B370" fill-opacity="0.3"></circle>
+          <path d="M0,-7 C-12,-32 12,-32 0,-7 M0,7 C-12,32 12,32 0,7 M-7,0 C-32,-12 -32,12 -7,0 M7,0 C32,-12 32,12 7,0"></path>
+          <path d="M-5,-5 C-26,-22 -16,-30 -5,-5 M5,-5 C26,-22 16,-30 5,-5 M-5,5 C-26,22 -16,30 -5,5 M5,5 C26,22 16,30 5,5"></path>
+        </g>
+        <!-- Delicate Leaves -->
+        <path d="M 110,285 Q 135,255 155,275 Q 130,295 110,285 Z"></path>
+        <path d="M 60,350 Q 25,330 15,355 Q 45,370 60,350 Z"></path>
+        <path d="M 115,175 Q 145,155 160,175 Q 135,190 115,175 Z"></path>
+      </g>
+    </svg>
+
+    <!-- ======================================================================
+         SECTION 1: MONOGRAM, COUPLE HERO & DATE (MATCHES CARD COVER DESIGN)
+         ====================================================================== -->
+    <section class="royal-card rounded-3xl px-6 py-12 sm:px-14 sm:py-16 text-center mb-10 reveal-item" data-delay="100">
+      <!-- Corner Gold Ornaments -->
+      <div class="w-10 h-10 border-t-2 border-l-2 border-gold-foil/60 rounded-tl-xl absolute top-4 left-4"></div>
+      <div class="w-10 h-10 border-t-2 border-r-2 border-gold-foil/60 rounded-tr-xl absolute top-4 right-4"></div>
+      <div class="w-10 h-10 border-b-2 border-l-2 border-gold-foil/60 rounded-bl-xl absolute bottom-4 left-4"></div>
+      <div class="w-10 h-10 border-b-2 border-r-2 border-gold-foil/60 rounded-br-xl absolute bottom-4 right-4"></div>
+
+      <!-- Intertwined S & A Monogram Crest -->
+      <div class="flex justify-center mb-4">
+        <svg class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-[0_4px_16px_rgba(217,179,112,0.3)]" viewBox="0 0 140 140" fill="none">
+          <defs>
+            <linearGradient id="crestGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F3DFA8"></stop>
+              <stop offset="50%" stop-color="#D9B370"></stop>
+              <stop offset="100%" stop-color="#A67C37"></stop>
+            </linearGradient>
+          </defs>
+          <!-- Subtle Outer Halo -->
+          <circle cx="70" cy="70" r="62" stroke="url(#crestGold)" stroke-width="0.75" stroke-dasharray="3 4" opacity="0.65"></circle>
+          <!-- Intertwined S & A -->
+          <text x="30" y="84" font-family="'Cinzel Decorative', serif" font-weight="700" font-size="64" fill="url(#crestGold)">S</text>
+          <text x="64" y="92" font-family="'Cinzel Decorative', serif" font-weight="700" font-size="64" fill="url(#crestGold)">A</text>
+          <!-- Delicate Ampersand -->
+          <circle cx="67" cy="83" r="13" fill="#4E1F2A" stroke="url(#crestGold)" stroke-width="1"></circle>
+          <text x="60" y="89" font-family="'Cormorant Garamond', serif" font-style="italic" font-weight="600" font-size="22" fill="#F3DFA8">&amp;</text>
+        </svg>
+      </div>
+
+      <!-- Spaced INVITATION Heading -->
+      <p class="font-decorative text-sm sm:text-base tracking-[0.45em] text-gold-foil uppercase mb-5">
+        I n v i t a t i o n
+      </p>
+
+      <!-- Tagline -->
+      <p class="font-serif italic text-lg sm:text-xl text-gold-bright/85 tracking-wide mb-6">
+        A Promise. A Beginning.
+      </p>
+
+      <!-- Couple Names -->
+      <h1 class="font-decorative text-3xl sm:text-5xl md:text-6xl font-bold tracking-wider gold-foil-text leading-tight">
+        SHEEBA FATMA
+      </h1>
+
+      <div class="my-3 sm:my-4 flex items-center justify-center gap-4">
+        <span class="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent to-gold-foil"></span>
+        <span class="font-serif text-sm sm:text-base tracking-[0.35em] text-gold-foil uppercase font-semibold">WEDS</span>
+        <span class="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent to-gold-foil"></span>
+      </div>
+
+      <h2 class="font-decorative text-3xl sm:text-5xl md:text-6xl font-bold tracking-wider gold-foil-text leading-tight">
+        ALI HASAN ABIDI
+      </h2>
+
+      <!-- Ornate Divider & Date -->
+      <div class="mt-8 flex flex-col items-center">
+        <svg class="w-48 h-6 text-gold-foil mb-2" viewBox="0 0 200 24" fill="none">
+          <line x1="10" y1="12" x2="82" y2="12" stroke="currentColor" stroke-width="1" opacity="0.7"></line>
+          <path d="M 92,12 C 95,6 105,6 108,12 C 105,18 95,18 92,12 Z" stroke="currentColor" stroke-width="1.2"></path>
+          <circle cx="100" cy="12" r="2" fill="currentColor"></circle>
+          <line x1="118" y1="12" x2="190" y2="12" stroke="currentColor" stroke-width="1" opacity="0.7"></line>
+        </svg>
+        <p class="font-decorative text-xl sm:text-2xl tracking-[0.28em] text-gold-bright font-semibold">
+          05.02.2027
+        </p>
+        <p class="font-serif text-sm sm:text-base text-gold-foil/85 tracking-widest uppercase mt-1">
+          Friday • Phoolpur, Azamgarh
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: LIVE COUNTDOWN TO NIKAAH (FRIDAY, FEB 5, 2027 - 6:30 PM IST)
+         ====================================================================== -->
+    <section class="royal-card rounded-3xl px-5 py-8 sm:px-10 sm:py-10 text-center mb-10 reveal-item" data-delay="220">
+      <p class="font-decorative text-xs sm:text-sm tracking-[0.3em] text-gold-foil uppercase mb-2">
+        Counting Down To The Auspicious Day
+      </p>
+      <p class="font-serif italic text-base sm:text-lg text-gold-bright/80 mb-6">
+        Friday, 5th February 2027 • 6:30 PM IST
+      </p>
+
+      <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-5 max-w-xl mx-auto">
+        <div class="rounded-2xl bg-maroon-deep/80 border border-gold-foil/40 py-4 px-2 shadow-inner">
+          <span id="cd-days" class="block font-decorative text-2xl sm:text-4xl font-bold text-gold-bright">54</span>
+          <span class="block font-serif text-xs sm:text-sm tracking-widest uppercase text-gold-foil mt-1">Days</span>
+        </div>
+        <div class="rounded-2xl bg-maroon-deep/80 border border-gold-foil/40 py-4 px-2 shadow-inner">
+          <span id="cd-hours" class="block font-decorative text-2xl sm:text-4xl font-bold text-gold-bright">07</span>
+          <span class="block font-serif text-xs sm:text-sm tracking-widest uppercase text-gold-foil mt-1">Hours</span>
+        </div>
+        <div class="rounded-2xl bg-maroon-deep/80 border border-gold-foil/40 py-4 px-2 shadow-inner">
+          <span id="cd-minutes" class="block font-decorative text-2xl sm:text-4xl font-bold text-gold-bright">46</span>
+          <span class="block font-serif text-xs sm:text-sm tracking-widest uppercase text-gold-foil mt-1">Minutes</span>
+        </div>
+        <div class="rounded-2xl bg-maroon-deep/80 border border-gold-foil/40 py-4 px-2 shadow-inner">
+          <span id="cd-seconds" class="block font-decorative text-2xl sm:text-4xl font-bold text-gold-bright">56</span>
+          <span class="block font-serif text-xs sm:text-sm tracking-widest uppercase text-gold-foil mt-1">Seconds</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: FORMAL NIKAAH INVITATION (EXACT TEXT FROM PAGE 2 OF PDF)
+         ====================================================================== -->
+    <section class="royal-card rounded-3xl px-6 py-12 sm:px-14 sm:py-16 text-center mb-10 reveal-item" data-delay="340">
+      <!-- Arabic Bismillah & Durood Calligraphy -->
+      <div class="mb-6 space-y-3" dir="rtl" lang="ar">
+        <p class="font-arabic text-2xl sm:text-4xl text-gold-bright leading-relaxed drop-shadow">
+          بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        </p>
+        <p class="font-arabic text-xl sm:text-3xl text-gold-foil leading-relaxed">
+          وَالصَّلَاةُ وَالسَّلَامُ عَلَى سَيِّدِنَا وَنَبِيِّنَا مُحَمَّدٍ وَآلِهِ الطَّاهِرِينَ
+        </p>
+      </div>
+
+      <!-- English Translation -->
+      <p class="font-serif italic text-base sm:text-lg text-gold-bright/85 max-w-md mx-auto mb-8 leading-relaxed">
+        In the Name of Allah,<br>
+        the Most Beneficent, the Most Merciful
+      </p>
+
+      <!-- Divider -->
+      <div class="flex items-center justify-center gap-3 mb-8">
+        <span class="h-px w-16 bg-gold-foil/40"></span>
+        <span class="w-2 h-2 rotate-45 border border-gold-foil"></span>
+        <span class="h-px w-16 bg-gold-foil/40"></span>
+      </div>
+
+      <!-- Hosts & Formal Invitation Wording -->
+      <div class="space-y-4 max-w-2xl mx-auto">
+        <h3 class="font-playfair text-2xl sm:text-3xl font-semibold text-gold-bright tracking-wide">
+          Mrs. &amp; Mr. Mohammed Alam
+        </h3>
+        <p class="font-serif text-lg sm:text-xl text-gold-bright/90 leading-relaxed">
+          cordially invite you to grace the auspicious<br>
+          <span class="font-decorative text-xl sm:text-2xl text-gold-foil tracking-widest uppercase inline-block mt-1">Nikaah</span><br>
+          of their beloved daughter
+        </p>
+
+        <!-- Bride Details -->
+        <div class="pt-3 pb-1">
+          <h4 class="font-decorative text-2xl sm:text-4xl font-bold gold-foil-text tracking-wide">
+            Sheeba Fatma
+          </h4>
+          <p class="font-serif italic text-base sm:text-lg text-gold-bright/80 mt-1">
+            (Daughter of Janab Mohammed Alam)
+          </p>
+        </div>
+
+        <p class="font-serif italic text-xl text-gold-foil">with</p>
+
+        <!-- Groom Details -->
+        <div class="pt-1 pb-3">
+          <h4 class="font-decorative text-2xl sm:text-4xl font-bold gold-foil-text tracking-wide">
+            Ali Hasan Abidi
+          </h4>
+          <p class="font-serif italic text-base sm:text-lg text-gold-bright/80 mt-1">
+            (Son of Mohammad Hasan Abidi)
+          </p>
+        </div>
+
+        <!-- Date Highlight -->
+        <div class="pt-4">
+          <p class="font-serif text-lg sm:text-xl text-gold-bright/90">on</p>
+          <p class="font-playfair text-2xl sm:text-3xl font-semibold text-gold-bright mt-1 tracking-wide">
+            Friday, 5th February, 2027
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: SCHEDULE & EVENTS TIMELINE
+         ====================================================================== -->
+    <section class="royal-card rounded-3xl px-6 py-10 sm:px-12 sm:py-12 text-center mb-10 reveal-item" data-delay="440">
+      <p class="font-decorative text-xs sm:text-sm tracking-[0.35em] text-gold-foil uppercase mb-2">
+        Programme Schedule
+      </p>
+      <h3 class="font-playfair text-2xl sm:text-3xl text-gold-bright font-semibold mb-8">
+        Auspicious Gatherings
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+        <!-- Event 1: Hadees-e-Kisa -->
+        <div class="rounded-2xl bg-maroon-deep/75 border border-gold-foil/45 p-6 sm:p-8 flex flex-col items-center justify-center transition-transform duration-300 hover:-translate-y-1">
+          <!-- Crescent & Lantern Icon -->
+          <div class="w-12 h-12 rounded-full bg-gold-foil/15 border border-gold-foil/50 flex items-center justify-center mb-4 text-gold-bright">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </div>
+          <h4 class="font-decorative text-xl sm:text-2xl font-bold text-gold-bright tracking-wide">
+            Hadees-e-Kisa
+          </h4>
+          <div class="my-3 h-px w-14 bg-gold-foil/40"></div>
+          <p class="font-playfair text-xl sm:text-2xl font-semibold text-gold-foil">
+            6:30 PM
+          </p>
+          <p class="font-serif italic text-base sm:text-lg text-gold-bright/80 mt-1">
+            (After Maghrib Prayer)
+          </p>
+        </div>
+
+        <!-- Event 2: Nikaah -->
+        <div class="rounded-2xl bg-maroon-deep/75 border border-gold-foil/45 p-6 sm:p-8 flex flex-col items-center justify-center transition-transform duration-300 hover:-translate-y-1">
+          <!-- Interlocking Rings Icon -->
+          <div class="w-12 h-12 rounded-full bg-gold-foil/15 border border-gold-foil/50 flex items-center justify-center mb-4 text-gold-bright">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <circle cx="9" cy="13" r="5"></circle>
+              <circle cx="15" cy="13" r="5"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5l1.5 2L12 9l-1.5-2L12 5z"></path>
+            </svg>
+          </div>
+          <h4 class="font-decorative text-xl sm:text-2xl font-bold text-gold-bright tracking-wide">
+            Nikaah Ceremony
+          </h4>
+          <div class="my-3 h-px w-14 bg-gold-foil/40"></div>
+          <p class="font-playfair text-xl sm:text-2xl font-semibold text-gold-foil">
+            7:00 PM
+          </p>
+          <p class="font-serif italic text-base sm:text-lg text-gold-bright/80 mt-1">
+            Followed by Dinner
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: VENUE DETAILS, GOOGLE MAPS & CALENDAR ACTIONS
+         ====================================================================== -->
+    <section class="royal-card rounded-3xl px-6 py-10 sm:px-12 sm:py-14 text-center mb-10 reveal-item" data-delay="520">
+      <div class="w-12 h-12 rounded-full bg-gold-foil/15 border border-gold-foil/50 flex items-center justify-center mx-auto mb-4 text-gold-bright">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.418-4.418-7-7.582-7-11a7 7 0 1114 0c0 3.418-2.582 6.582-7 11z"></path>
+          <circle cx="12" cy="10" r="2.5"></circle>
+        </svg>
+      </div>
+
+      <p class="font-decorative text-xs sm:text-sm tracking-[0.35em] text-gold-foil uppercase mb-2">
+        Venue
+      </p>
+      <h3 class="font-decorative text-2xl sm:text-4xl font-bold gold-foil-text tracking-wide mb-2">
+        Omkar Banquet Hall
+      </h3>
+      <p class="font-serif text-lg sm:text-xl text-gold-bright/90 tracking-wide mb-8">
+        Phoolpur, Azamgarh, Uttar Pradesh
+      </p>
+
+      <!-- Action Buttons: Google Maps & Add to Calendar -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-lg mx-auto">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Omkar+Banquet+Hall+Phoolpur+Azamgarh+Uttar+Pradesh" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-gold-muted via-gold-foil to-gold-bright text-maroon-deep font-serif font-bold text-base sm:text-lg tracking-wider shadow-lg hover:brightness-110 transition-all duration-300">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span>Open in Google Maps</span>
+        </a>
+
+        <button onclick="downloadCalendarEvent()" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-maroon-deep/85 hover:bg-maroon-dark text-gold-bright border border-gold-foil/60 font-serif font-semibold text-base sm:text-lg tracking-wider shadow-lg hover:border-gold-bright transition-all duration-300">
+          <svg class="w-5 h-5 text-gold-foil shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Add to Calendar</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6: CLOSING BLESSING & REPLAY ENVELOPE
+         ====================================================================== -->
+    <footer class="text-center pt-4 pb-12 px-4 reveal-item" data-delay="600">
+      <p class="font-serif text-base sm:text-lg text-gold-foil tracking-wide mb-3">
+        Sharing the joy: <span class="text-gold-bright">All Relatives, Friends &amp; Well-Wishers</span>
+      </p>
+
+      <div class="my-6 flex items-center justify-center gap-3">
+        <span class="h-px w-12 bg-gold-foil/40"></span>
+        <svg class="w-5 h-5 text-gold-foil" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+        </svg>
+        <span class="h-px w-12 bg-gold-foil/40"></span>
+      </div>
+
+      <blockquote class="font-serif italic text-xl sm:text-2xl text-gold-bright/95 max-w-xl mx-auto leading-relaxed mb-8">
+        “Your presence is our greatest joy;<br>
+        your prayers are our most precious gift.”
+      </blockquote>
+
+      <!-- Replay Envelope Animation Button -->
+      <button onclick="replayEnvelope()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold-foil/45 bg-maroon-deep/70 hover:bg-maroon-dark text-gold-foil hover:text-gold-bright text-sm font-serif tracking-widest uppercase transition-all duration-300">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+        </svg>
+        <span>Replay Envelope</span>
+      </button>
+    </footer>
+
+  </main>
+
+  <!-- Subtle Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-maroon-deep/95 border border-gold-foil text-gold-bright font-serif text-sm sm:text-base shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: ENVELOPE ANIMATION, WEB AUDIO MELODY, COUNTDOWN & UTILITIES
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. TOAST HELPER (Non-blocking notification instead of alert)
+       ------------------------------------------------------------------------ */
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 3200);
+    }
+
+    /* ------------------------------------------------------------------------
+       2. ROYAL INSTRUMENTAL SYNTHESIZER (100% Standalone Web Audio API)
+          Plays a warm, gentle harp/santoor arpeggio melody in D Major / Raag Yaman
+          feel — zero external audio URLs, works offline & on Netlify immediately.
+       ------------------------------------------------------------------------ */
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    // Gentle celebratory arpeggio notes (frequencies in Hz)
+    const melodySequence = [
+      293.66, 369.99, 440.00, 554.37, 587.33, 440.00, 369.99, 329.63, // Dmaj7 arpeggio
+      246.94, 369.99, 440.00, 493.88, 587.33, 493.88, 440.00, 369.99, // Bm7 arpeggio
+      196.00, 293.66, 369.99, 440.00, 493.88, 440.00, 369.99, 293.66, // Gmaj7 arpeggio
+      220.00, 329.63, 440.00, 554.37, 659.25, 554.37, 440.00, 329.63  // A6/9 arpeggio
+    ];
+
+    function playPluckedNote(freq) {
+      if (!audioCtx || !isMusicPlaying) return;
+      try {
+        const now = audioCtx.currentTime;
+
+        // Primary warm harp/santoor harmonic oscillator
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now); // Soft octave shimmer
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(320, now + 2.4);
+
+        // Gentle pluck envelope
+        gainNode.gain.setValueAtTime(0.0001, now);
+        gainNode.gain.linearRampToValueAtTime(0.085, now + 0.04);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+        const subGain = audioCtx.createGain();
+        subGain.gain.setValueAtTime(0.22, now);
+
+        osc1.connect(filter);
+        osc2.connect(subGain);
+        subGain.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 2.7);
+        osc2.stop(now + 2.7);
+      } catch (e) {
+        // Ignore audio context edge cases
+      }
+    }
+
+    function startMusic() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (isMusicPlaying) return;
+
+        isMusicPlaying = true;
+        updateMusicUI(true);
+
+        // Play immediately and schedule gentle harp notes
+        playPluckedNote(melodySequence[noteIndex % melodySequence.length]);
+        noteIndex++;
+
+        melodyTimer = setInterval(() => {
+          if (!isMusicPlaying) return;
+          playPluckedNote(melodySequence[noteIndex % melodySequence.length]);
+          noteIndex++;
+        }, 620);
+      } catch (e) {
+        console.warn('Audio playback prevented by browser:', e);
+      }
+    }
+
+    function stopMusic() {
+      isMusicPlaying = false;
+      clearInterval(melodyTimer);
+      melodyTimer = null;
+      updateMusicUI(false);
+    }
+
+    function toggleMusic() {
+      if (isMusicPlaying) {
+        stopMusic();
+        showToast('Melody paused');
+      } else {
+        startMusic();
+        showToast('Playing wedding melody');
+      }
+    }
+
+    function updateMusicUI(playing) {
+      const statusText = document.getElementById('music-status-text');
+      const bars = document.querySelectorAll('#music-bars span');
+      if (statusText) {
+        statusText.textContent = playing ? 'Mute' : 'Play Music';
+      }
+      bars.forEach((bar, idx) => {
+        if (playing) {
+          bar.style.animation = `equalizer 0.8s ease-in-out ${idx * 0.2}s infinite alternate`;
+        } else {
+          bar.style.animation = 'none';
+        }
+      });
+    }
+
+    // Inject equalizer keyframes dynamically
+    const eqStyle = document.createElement('style');
+    eqStyle.textContent = `
+      @keyframes equalizer {
+        0% { height: 4px; }
+        100% { height: 14px; }
+      }
+    `;
+    document.head.appendChild(eqStyle);
+
+    /* ------------------------------------------------------------------------
+       3. ENVELOPE OPENING & STAGGERED REVEAL CONTROLLER
+       ------------------------------------------------------------------------ */
+    function openInvitation() {
+      const overlay = document.getElementById('envelope-overlay');
+      if (!overlay) return;
+
+      // 1. Trigger 3D flap opening & card rise
+      overlay.classList.add('opening');
+
+      // 2. Start celebratory royal melody automatically on user tap
+      startMusic();
+
+      // 3. Fade out envelope & stagger reveal invitation sections
+      setTimeout(() => {
+        overlay.classList.add('opened');
+        triggerRevealAnimations();
+      }, 1150);
+    }
+
+    function replayEnvelope() {
+      const overlay = document.getElementById('envelope-overlay');
+      if (!overlay) return;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      overlay.classList.remove('opened', 'opening');
+
+      // Reset reveal items so they animate again upon re-opening
+      document.querySelectorAll('.reveal-item').forEach((el) => {
+        el.classList.remove('visible');
+      });
+    }
+
+    function triggerRevealAnimations() {
+      const items = document.querySelectorAll('.reveal-item');
+      items.forEach((item) => {
+        const delay = parseInt(item.getAttribute('data-delay') || '0', 10);
+        setTimeout(() => {
+          item.classList.add('visible');
+        }, delay);
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       4. LIVE COUNTDOWN TIMER TO FRIDAY, FEB 5, 2027 AT 6:30 PM IST (+05:30)
+       ------------------------------------------------------------------------ */
+    const weddingDate = new Date('2027-02-05T18:30:00+05:30').getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = weddingDate - now;
+
+      const daysEl = document.getElementById('cd-days');
+      const hoursEl = document.getElementById('cd-hours');
+      const minsEl = document.getElementById('cd-minutes');
+      const secsEl = document.getElementById('cd-seconds');
+
+      if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+      if (diff <= 0) {
+        daysEl.textContent = '00';
+        hoursEl.textContent = '00';
+        minsEl.textContent = '00';
+        secsEl.textContent = '00';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      daysEl.textContent = String(days).padStart(2, '0');
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minsEl.textContent = String(minutes).padStart(2, '0');
+      secsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    /* ------------------------------------------------------------------------
+       5. ADD TO CALENDAR (.ICS FILE GENERATOR FOR FEB 5, 2027 6:30 PM IST)
+       ------------------------------------------------------------------------ */
+    function downloadCalendarEvent() {
+      // Feb 5, 2027 6:30 PM IST = 13:00:00 UTC | 10:30 PM IST = 17:00:00 UTC
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Sheeba & Ali Nikaah Invitation//EN',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        'SUMMARY:Nikaah: Sheeba Fatma & Ali Hasan Abidi',
+        'DTSTART:20270205T130000Z',
+        'DTEND:20270205T170000Z',
+        'LOCATION:Omkar Banquet Hall, Phoolpur, Azamgarh, Uttar Pradesh',
+        'DESCRIPTION:Mrs. & Mr. Mohammed Alam cordially invite you to grace the auspicious Nikaah of Sheeba Fatma & Ali Hasan Abidi.\\nHadees-e-Kisa: 6:30 PM (After Maghrib Prayer)\\nNikaah: 7:00 PM',
+        'STATUS:CONFIRMED',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'Sheeba-Ali-Nikaah.ics');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Calendar reminder downloaded!');
+    }
+
+    /* ------------------------------------------------------------------------
+       6. ONE-CLICK DOWNLOAD STANDALONE INDEX.HTML FOR NETLIFY DEPLOYMENT
+       ------------------------------------------------------------------------ */
+    function downloadStandaloneHTML() {
+      // Clone document and reset transient animation classes so downloaded file starts cleanly at the closed envelope
+      const docClone = document.documentElement.cloneNode(true);
+      const clonedOverlay = docClone.querySelector('#envelope-overlay');
+      if (clonedOverlay) {
+        clonedOverlay.classList.remove('opening', 'opened');
+      }
+      docClone.querySelectorAll('.reveal-item').forEach((el) => {
+        el.classList.remove('visible');
+      });
+      const clonedToast = docClone.querySelector('#toast-banner');
+      if (clonedToast) {
+        clonedToast.classList.remove('opacity-100');
+        clonedToast.classList.add('opacity-0');
+        clonedToast.textContent = '';
+      }
+
+      const fullHTML = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'index.html');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('index.html downloaded! Ready to drag & drop onto Netlify.');
+    }
+
+    /* ------------------------------------------------------------------------
+       7. FLOATING GOLD DUST PARTICLE ANIMATION
+       ------------------------------------------------------------------------ */
+    const canvas = document.getElementById('gold-dust-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 24000));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.9 + 0.6,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: -(Math.random() * 0.35 + 0.12),
+          alpha: Math.random() * 0.55 + 0.15,
+          pulseSpeed: Math.random() * 0.018 + 0.006,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.phase += p.pulseSpeed;
+
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        if (p.x < -10) p.x = canvas.width + 10;
+        if (p.x > canvas.width + 10) p.x = -10;
+
+        const currentAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(243, 223, 168, ${currentAlpha.toFixed(3)})`;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      initParticles();
+      animateParticles();
+    });
+  </script>
+
+</body></html>
